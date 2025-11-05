@@ -1,0 +1,2245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Psychometrician Board Exam Study Tracker</title>
+    <style>
+        /* CSS Variables for consistent theming */
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2c3e50;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #34495e;
+            --border-radius: 4px;
+            --box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            --transition: all 0.3s ease;
+        }
+
+        /* Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f7fa;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 250px;
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 1rem;
+            overflow-y: auto;
+            transition: var(--transition);
+        }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.2rem;
+        }
+
+        .sidebar-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .nav-list {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 0.75rem;
+            color: white;
+            text-decoration: none;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .subject-list {
+            margin-top: 1rem;
+            max-height: calc(100vh - 200px);
+            overflow-y: auto;
+        }
+
+        .subject-item {
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .subject-item:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .subject-item.active {
+            background-color: var(--primary-color);
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            background-color: white;
+            padding: 1rem;
+            box-shadow: var(--box-shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .content-area {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .materials-panel {
+            width: 300px;
+            background-color: white;
+            border-right: 1px solid #e0e0e0;
+            padding: 1rem;
+            overflow-y: auto;
+        }
+
+        .subtopics-panel {
+            flex: 1;
+            background-color: white;
+            padding: 1rem;
+            overflow-y: auto;
+        }
+
+        /* Panel Headers */
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .panel-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        /* Button Styles */
+        .btn {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+        }
+
+        .btn-warning {
+            background-color: var(--warning-color);
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+        }
+
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        /* Progress Bar Styles */
+        .progress-container {
+            margin: 0.5rem 0;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--success-color);
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 0.25rem;
+        }
+
+        /* Card Styles */
+        .card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            background-color: white;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+        }
+
+        /* Status Badges */
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-not_started {
+            background-color: #e0e0e0;
+            color: #666;
+        }
+
+        .status-in_progress {
+            background-color: var(--warning-color);
+            color: white;
+        }
+
+        .status-completed {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        /* Flag Icon */
+        .flag-icon {
+            color: #e0e0e0;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .flag-icon.flagged {
+            color: var(--danger-color);
+        }
+
+        /* Today Plan Styles */
+        .today-plan-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .today-plan-item:last-child {
+            border-bottom: none;
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                max-height: 60px;
+                overflow: hidden;
+            }
+
+            .sidebar.expanded {
+                max-height: 100vh;
+            }
+
+            .sidebar-toggle {
+                display: block;
+            }
+
+            .content-area {
+                flex-direction: column;
+            }
+
+            .materials-panel {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #e0e0e0;
+            }
+        }
+
+        /* Utility Classes */
+        .d-none {
+            display: none;
+        }
+
+        .d-flex {
+            display: flex;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .align-center {
+            align-items: center;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-1 {
+            margin-top: 0.5rem;
+        }
+
+        .mt-2 {
+            margin-top: 1rem;
+        }
+
+        .mb-1 {
+            margin-bottom: 0.5rem;
+        }
+
+        .mb-2 {
+            margin-bottom: 1rem;
+        }
+
+        .gap-1 {
+            gap: 0.5rem;
+        }
+
+        .w-100 {
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>Study Tracker</h2>
+                <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+            </div>
+            <ul class="nav-list">
+                <li class="nav-item">
+                    <a href="#" class="nav-link active" data-view="dashboard">Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-view="study-plan">Today's Plan</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-view="review-later">Review Later</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-view="reminders">Reminders</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-view="analytics">Analytics</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-view="settings">Settings</a>
+                </li>
+            </ul>
+            <div class="subject-list" id="subjectList">
+                <!-- Subjects will be populated here -->
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <div class="header">
+                <h1 id="pageTitle">Dashboard</h1>
+                <div class="header-actions">
+                    <button class="btn" id="exportBtn">Export Data</button>
+                    <button class="btn" id="importBtn">Import Data</button>
+                    <input type="file" id="importFile" class="d-none" accept=".json">
+                </div>
+            </div>
+
+            <div class="content-area">
+                <!-- Materials Panel -->
+                <div class="materials-panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">Materials</h3>
+                        <button class="btn btn-sm" id="addMaterialBtn">Add Material</button>
+                    </div>
+                    <div id="materialsList">
+                        <!-- Materials will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Subtopics Panel -->
+                <div class="subtopics-panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">Subtopics</h3>
+                        <div>
+                            <button class="btn btn-sm" id="addSubtopicBtn">Add Subtopic</button>
+                            <button class="btn btn-sm" id="addToPlanBtn">Add to Today's Plan</button>
+                        </div>
+                    </div>
+                    <div id="subtopicsList">
+                        <!-- Subtopics will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Add/Edit Subject Modal -->
+    <div class="modal" id="subjectModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="subjectModalTitle">Add Subject</h3>
+                <button class="modal-close" id="closeSubjectModal">&times;</button>
+            </div>
+            <form id="subjectForm">
+                <div class="form-group">
+                    <label class="form-label" for="subjectName">Subject Name</label>
+                    <input type="text" class="form-control" id="subjectName" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn" id="cancelSubjectBtn">Cancel</button>
+                    <button type="submit" class="btn btn-success">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add/Edit Material Modal -->
+    <div class="modal" id="materialModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="materialModalTitle">Add Material</h3>
+                <button class="modal-close" id="closeMaterialModal">&times;</button>
+            </div>
+            <form id="materialForm">
+                <div class="form-group">
+                    <label class="form-label" for="materialName">Material Name</label>
+                    <input type="text" class="form-control" id="materialName" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="materialSubject">Subject</label>
+                    <select class="form-select" id="materialSubject" required>
+                        <!-- Subjects will be populated here -->
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn" id="cancelMaterialBtn">Cancel</button>
+                    <button type="submit" class="btn btn-success">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add/Edit Subtopic Modal -->
+    <div class="modal" id="subtopicModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="subtopicModalTitle">Add Subtopic</h3>
+                <button class="modal-close" id="closeSubtopicModal">&times;</button>
+            </div>
+            <form id="subtopicForm">
+                <div class="form-group">
+                    <label class="form-label" for="subtopicTitle">Subtopic Title</label>
+                    <input type="text" class="form-control" id="subtopicTitle" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="subtopicMaterial">Material</label>
+                    <select class="form-select" id="subtopicMaterial" required>
+                        <!-- Materials will be populated here -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="subtopicStatus">Status</label>
+                    <select class="form-select" id="subtopicStatus" required>
+                        <option value="not_started">Not Started</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="subtopicNotes">Notes</label>
+                    <textarea class="form-control" id="subtopicNotes" rows="4"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">
+                        <input type="checkbox" id="subtopicFlagReview"> Flag for Review
+                    </label>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn" id="cancelSubtopicBtn">Cancel</button>
+                    <button type="submit" class="btn btn-success">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add/Edit Reminder Modal -->
+    <div class="modal" id="reminderModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="reminderModalTitle">Add Reminder</h3>
+                <button class="modal-close" id="closeReminderModal">&times;</button>
+            </div>
+            <form id="reminderForm">
+                <div class="form-group">
+                    <label class="form-label" for="reminderTitle">Reminder Title</label>
+                    <input type="text" class="form-control" id="reminderTitle" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="reminderDateTime">Date & Time</label>
+                    <input type="datetime-local" class="form-control" id="reminderDateTime" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="reminderRepeat">Repeat</label>
+                    <select class="form-select" id="reminderRepeat">
+                        <option value="none">No Repeat</option>
+                        <option value="daily">Daily</option>
+                        <option value="weekly">Weekly</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn" id="cancelReminderBtn">Cancel</button>
+                    <button type="submit" class="btn btn-success">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal" id="confirmationModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="confirmationModalTitle">Confirm Action</h3>
+                <button class="modal-close" id="closeConfirmationModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmationMessage">Are you sure you want to perform this action?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn" id="cancelConfirmationBtn">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmActionBtn">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Today's Plan View -->
+    <div class="modal" id="todayPlanModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Today's Study Plan</h3>
+                <button class="modal-close" id="closeTodayPlanModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Auto-populate Plan</label>
+                    <div class="d-flex gap-1">
+                        <input type="number" class="form-control" id="autoPopulateCount" min="1" value="5">
+                        <button class="btn" id="autoPopulateIncompleteBtn">Add Incomplete</button>
+                        <button class="btn" id="autoPopulateReviewBtn">Add Review Items</button>
+                    </div>
+                </div>
+                <div id="todayPlanList">
+                    <!-- Today's plan items will be populated here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn" id="closeTodayPlanBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Permission Request -->
+    <div class="modal" id="notificationPermissionModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Enable Notifications</h3>
+            </div>
+            <div class="modal-body">
+                <p>This app would like to send you reminders. Please allow notifications in your browser to use this feature.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn" id="denyNotificationsBtn">Not Now</button>
+                <button type="button" class="btn btn-success" id="allowNotificationsBtn">Allow Notifications</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =============================================================================
+        // DATA MODEL AND INITIALIZATION
+        // =============================================================================
+
+        // Seed data for initial setup
+        const seedData = {
+            subjects: [
+                {
+                    id: 's1',
+                    name: 'Psychological Assessment',
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                },
+                {
+                    id: 's2',
+                    name: 'Theories of Personality',
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                },
+                {
+                    id: 's3',
+                    name: 'Abnormal Psychology',
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                }
+            ],
+            materials: [
+                {
+                    id: 'm1',
+                    subjectId: 's1',
+                    name: 'Psychological Testing and Assessment',
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                },
+                {
+                    id: 'm2',
+                    subjectId: 's1',
+                    name: 'Test Construction and Validation',
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                },
+                {
+                    id: 'm3',
+                    subjectId: 's2',
+                    name: 'Psychoanalytic Theories',
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                },
+                {
+                    id: 'm4',
+                    subjectId: 's3',
+                    name: 'Diagnostic Criteria',
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                }
+            ],
+            subtopics: [
+                {
+                    id: 'st1',
+                    materialId: 'm1',
+                    title: 'History of Psychological Testing',
+                    status: 'completed',
+                    notes: 'Covered early developments and key figures',
+                    flagReview: false,
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                },
+                {
+                    id: 'st2',
+                    materialId: 'm1',
+                    title: 'Reliability and Validity',
+                    status: 'in_progress',
+                    notes: 'Need to review types of validity',
+                    flagReview: true,
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                },
+                {
+                    id: 'st3',
+                    materialId: 'm2',
+                    title: 'Item Analysis',
+                    status: 'not_started',
+                    notes: '',
+                    flagReview: false,
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                },
+                {
+                    id: 'st4',
+                    materialId: 'm3',
+                    title: 'Freudian Theory',
+                    status: 'completed',
+                    notes: 'Covered id, ego, superego',
+                    flagReview: false,
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                },
+                {
+                    id: 'st5',
+                    materialId: 'm4',
+                    title: 'Mood Disorders',
+                    status: 'in_progress',
+                    notes: 'Focus on differential diagnosis',
+                    flagReview: true,
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                }
+            ],
+            todayPlan: [],
+            reminders: [],
+            settings: {
+                notificationsEnabled: false,
+                lastExport: null
+            }
+        };
+
+        // App state
+        let appState = {
+            subjects: [],
+            materials: [],
+            subtopics: [],
+            todayPlan: [],
+            reminders: [],
+            settings: {},
+            currentView: 'dashboard',
+            selectedSubject: null,
+            selectedMaterial: null,
+            editingItem: null
+        };
+
+        // Initialize the app
+        function initApp() {
+            loadData();
+            setupEventListeners();
+            renderApp();
+            checkNotificationPermission();
+            
+            // Show notification permission modal if not yet decided
+            if (Notification.permission === 'default') {
+                setTimeout(() => {
+                    document.getElementById('notificationPermissionModal').style.display = 'flex';
+                }, 1000);
+            }
+        }
+
+        // =============================================================================
+        // DATA PERSISTENCE
+        // =============================================================================
+
+        // Load data from localStorage or initialize with seed data
+        function loadData() {
+            const storedData = localStorage.getItem('studyTrackerData');
+            
+            if (storedData) {
+                try {
+                    appState = { ...appState, ...JSON.parse(storedData) };
+                } catch (error) {
+                    console.error('Error parsing stored data:', error);
+                    initializeWithSeedData();
+                }
+            } else {
+                initializeWithSeedData();
+            }
+        }
+
+        // Initialize with seed data
+        function initializeWithSeedData() {
+            appState = { ...appState, ...seedData };
+            saveData();
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            try {
+                localStorage.setItem('studyTrackerData', JSON.stringify(appState));
+            } catch (error) {
+                console.error('Error saving data:', error);
+                alert('Error saving data. Storage might be full.');
+            }
+        }
+
+        // Export data as JSON file
+        function exportData() {
+            const dataStr = JSON.stringify(appState, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `study-tracker-backup-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            
+            // Update last export timestamp
+            appState.settings.lastExport = new Date().toISOString();
+            saveData();
+        }
+
+        // Import data from JSON file
+        function importData(file, merge = false) {
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    
+                    if (merge) {
+                        // Merge data (more complex implementation needed for production)
+                        appState.subjects = [...appState.subjects, ...importedData.subjects];
+                        appState.materials = [...appState.materials, ...importedData.materials];
+                        appState.subtopics = [...appState.subtopics, ...importedData.subtopics];
+                        // Handle duplicates by ID would be needed in a production app
+                    } else {
+                        // Replace data
+                        appState = { ...appState, ...importedData };
+                    }
+                    
+                    saveData();
+                    renderApp();
+                    alert('Data imported successfully!');
+                } catch (error) {
+                    console.error('Error importing data:', error);
+                    alert('Error importing data. Please check the file format.');
+                }
+            };
+            
+            reader.readAsText(file);
+        }
+
+        // =============================================================================
+        // UI RENDERING
+        // =============================================================================
+
+        // Render the entire app based on current state
+        function renderApp() {
+            renderNavigation();
+            renderSubjects();
+            renderMaterials();
+            renderSubtopics();
+            renderCurrentView();
+        }
+
+        // Render navigation with active state
+        function renderNavigation() {
+            document.querySelectorAll('.nav-link').forEach(link => {
+                if (link.getAttribute('data-view') === appState.currentView) {
+                    link.classList.add('active');
+                } else {
+                    link.classList.remove('active');
+                }
+            });
+            
+            // Update page title
+            document.getElementById('pageTitle').textContent = 
+                appState.currentView.charAt(0).toUpperCase() + appState.currentView.slice(1).replace('-', ' ');
+        }
+
+        // Render subjects list
+        function renderSubjects() {
+            const subjectList = document.getElementById('subjectList');
+            subjectList.innerHTML = '';
+            
+            // Add subject button
+            const addSubjectItem = document.createElement('div');
+            addSubjectItem.className = 'subject-item';
+            addSubjectItem.innerHTML = `
+                <div class="d-flex justify-between align-center">
+                    <span>Add New Subject</span>
+                    <button class="btn btn-sm" id="addSubjectBtn">+</button>
+                </div>
+            `;
+            subjectList.appendChild(addSubjectItem);
+            
+            // Subject items
+            appState.subjects.forEach(subject => {
+                const subjectItem = document.createElement('div');
+                subjectItem.className = `subject-item ${appState.selectedSubject === subject.id ? 'active' : ''}`;
+                subjectItem.innerHTML = `
+                    <div class="d-flex justify-between align-center">
+                        <span>${subject.name}</span>
+                        <div>
+                            <button class="btn btn-sm" data-action="edit" data-id="${subject.id}">Edit</button>
+                            <button class="btn btn-sm btn-danger" data-action="delete" data-id="${subject.id}">Delete</button>
+                        </div>
+                    </div>
+                    ${renderSubjectProgress(subject.id)}
+                `;
+                subjectList.appendChild(subjectItem);
+            });
+            
+            // Add event listeners to subject items
+            document.querySelectorAll('.subject-item:not(:first-child)').forEach(item => {
+                item.addEventListener('click', (e) => {
+                    if (!e.target.closest('button')) {
+                        const subjectId = item.querySelector('button[data-action]').getAttribute('data-id');
+                        selectSubject(subjectId);
+                    }
+                });
+            });
+            
+            document.getElementById('addSubjectBtn').addEventListener('click', () => {
+                openSubjectModal();
+            });
+            
+            document.querySelectorAll('button[data-action="edit"]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const subjectId = btn.getAttribute('data-id');
+                    openSubjectModal(subjectId);
+                });
+            });
+            
+            document.querySelectorAll('button[data-action="delete"]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const subjectId = btn.getAttribute('data-id');
+                    confirmDelete('subject', subjectId);
+                });
+            });
+        }
+
+        // Render progress for a subject
+        function renderSubjectProgress(subjectId) {
+            const subjectMaterials = appState.materials.filter(m => m.subjectId === subjectId);
+            let totalSubtopics = 0;
+            let completedSubtopics = 0;
+            
+            subjectMaterials.forEach(material => {
+                const materialSubtopics = appState.subtopics.filter(st => st.materialId === material.id);
+                totalSubtopics += materialSubtopics.length;
+                completedSubtopics += materialSubtopics.filter(st => st.status === 'completed').length;
+            });
+            
+            const progressPercent = totalSubtopics > 0 ? (completedSubtopics / totalSubtopics) * 100 : 0;
+            
+            return `
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${progressPercent}%"></div>
+                    </div>
+                    <div class="progress-text">${completedSubtopics}/${totalSubtopics} completed (${Math.round(progressPercent)}%)</div>
+                </div>
+            `;
+        }
+
+        // Render materials list based on selected subject
+        function renderMaterials() {
+            const materialsList = document.getElementById('materialsList');
+            materialsList.innerHTML = '';
+            
+            let materialsToShow = [];
+            
+            if (appState.selectedSubject) {
+                materialsToShow = appState.materials.filter(m => m.subjectId === appState.selectedSubject);
+            } else {
+                materialsToShow = appState.materials;
+            }
+            
+            materialsToShow.forEach(material => {
+                const materialItem = document.createElement('div');
+                materialItem.className = `card ${appState.selectedMaterial === material.id ? 'active' : ''}`;
+                materialItem.innerHTML = `
+                    <div class="d-flex justify-between align-center mb-1">
+                        <h4>${material.name}</h4>
+                        <div>
+                            <button class="btn btn-sm" data-action="edit" data-id="${material.id}">Edit</button>
+                            <button class="btn btn-sm btn-danger" data-action="delete" data-id="${material.id}">Delete</button>
+                        </div>
+                    </div>
+                    ${renderMaterialProgress(material.id)}
+                `;
+                materialsList.appendChild(materialItem);
+                
+                // Add click event to select material
+                materialItem.addEventListener('click', (e) => {
+                    if (!e.target.closest('button')) {
+                        selectMaterial(material.id);
+                    }
+                });
+                
+                // Add event listeners to buttons
+                materialItem.querySelector('button[data-action="edit"]').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openMaterialModal(material.id);
+                });
+                
+                materialItem.querySelector('button[data-action="delete"]').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    confirmDelete('material', material.id);
+                });
+            });
+            
+            // Show message if no materials
+            if (materialsToShow.length === 0) {
+                materialsList.innerHTML = '<p class="text-center">No materials found. Add a material to get started.</p>';
+            }
+        }
+
+        // Render progress for a material
+        function renderMaterialProgress(materialId) {
+            const materialSubtopics = appState.subtopics.filter(st => st.materialId === materialId);
+            const totalSubtopics = materialSubtopics.length;
+            const completedSubtopics = materialSubtopics.filter(st => st.status === 'completed').length;
+            const progressPercent = totalSubtopics > 0 ? (completedSubtopics / totalSubtopics) * 100 : 0;
+            
+            return `
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${progressPercent}%"></div>
+                    </div>
+                    <div class="progress-text">${completedSubtopics}/${totalSubtopics} completed (${Math.round(progressPercent)}%)</div>
+                </div>
+            `;
+        }
+
+        // Render subtopics based on selected material
+        function renderSubtopics() {
+            const subtopicsList = document.getElementById('subtopicsList');
+            subtopicsList.innerHTML = '';
+            
+            let subtopicsToShow = [];
+            
+            if (appState.selectedMaterial) {
+                subtopicsToShow = appState.subtopics.filter(st => st.materialId === appState.selectedMaterial);
+            } else if (appState.selectedSubject) {
+                const subjectMaterials = appState.materials.filter(m => m.subjectId === appState.selectedSubject);
+                const materialIds = subjectMaterials.map(m => m.id);
+                subtopicsToShow = appState.subtopics.filter(st => materialIds.includes(st.materialId));
+            } else {
+                subtopicsToShow = appState.subtopics;
+            }
+            
+            subtopicsToShow.forEach(subtopic => {
+                const material = appState.materials.find(m => m.id === subtopic.materialId);
+                const subject = appState.subjects.find(s => s.id === material.subjectId);
+                
+                const subtopicItem = document.createElement('div');
+                subtopicItem.className = 'card';
+                subtopicItem.innerHTML = `
+                    <div class="d-flex justify-between align-center mb-1">
+                        <h4>${subtopic.title}</h4>
+                        <div>
+                            <span class="flag-icon ${subtopic.flagReview ? 'flagged' : ''}" data-id="${subtopic.id}">${subtopic.flagReview ? '★' : '☆'}</span>
+                            <span class="status-badge status-${subtopic.status}">${subtopic.status.replace('_', ' ')}</span>
+                            <button class="btn btn-sm" data-action="edit" data-id="${subtopic.id}">Edit</button>
+                            <button class="btn btn-sm btn-danger" data-action="delete" data-id="${subtopic.id}">Delete</button>
+                        </div>
+                    </div>
+                    <div class="mb-1">
+                        <small>${subject.name} > ${material.name}</small>
+                    </div>
+                    ${subtopic.notes ? `<p>${subtopic.notes}</p>` : ''}
+                    <div class="d-flex justify-between align-center mt-1">
+                        <small>Created: ${new Date(subtopic.createdAt).toLocaleDateString()}</small>
+                        <div>
+                            <button class="btn btn-sm" data-action="toggle-status" data-id="${subtopic.id}">
+                                ${subtopic.status === 'completed' ? 'Mark Incomplete' : 'Mark Complete'}
+                            </button>
+                            <button class="btn btn-sm" data-action="add-to-plan" data-id="${subtopic.id}">
+                                Add to Today's Plan
+                            </button>
+                        </div>
+                    </div>
+                `;
+                subtopicsList.appendChild(subtopicItem);
+            });
+            
+            // Add event listeners
+            document.querySelectorAll('.flag-icon').forEach(icon => {
+                icon.addEventListener('click', (e) => {
+                    const subtopicId = e.target.getAttribute('data-id');
+                    toggleFlagReview(subtopicId);
+                });
+            });
+            
+            document.querySelectorAll('button[data-action="edit"]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const subtopicId = btn.getAttribute('data-id');
+                    openSubtopicModal(subtopicId);
+                });
+            });
+            
+            document.querySelectorAll('button[data-action="delete"]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const subtopicId = btn.getAttribute('data-id');
+                    confirmDelete('subtopic', subtopicId);
+                });
+            });
+            
+            document.querySelectorAll('button[data-action="toggle-status"]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const subtopicId = btn.getAttribute('data-id');
+                    toggleSubtopicStatus(subtopicId);
+                });
+            });
+            
+            document.querySelectorAll('button[data-action="add-to-plan"]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const subtopicId = btn.getAttribute('data-id');
+                    addToTodayPlan(subtopicId);
+                });
+            });
+            
+            // Show message if no subtopics
+            if (subtopicsToShow.length === 0) {
+                subtopicsList.innerHTML = '<p class="text-center">No subtopics found. Add a subtopic to get started.</p>';
+            }
+        }
+
+        // Render the current view (dashboard, study-plan, etc.)
+        function renderCurrentView() {
+            // Hide all view-specific content first
+            document.querySelectorAll('.view-content').forEach(el => {
+                el.style.display = 'none';
+            });
+            
+            // Show the current view
+            switch (appState.currentView) {
+                case 'dashboard':
+                    renderDashboard();
+                    break;
+                case 'study-plan':
+                    renderStudyPlan();
+                    break;
+                case 'review-later':
+                    renderReviewLater();
+                    break;
+                case 'reminders':
+                    renderReminders();
+                    break;
+                case 'analytics':
+                    renderAnalytics();
+                    break;
+                case 'settings':
+                    renderSettings();
+                    break;
+            }
+        }
+
+        // Render dashboard view
+        function renderDashboard() {
+            // In a full implementation, this would render the dashboard with overview stats
+            // For now, we'll just ensure the main content is visible
+            document.querySelector('.content-area').style.display = 'flex';
+        }
+
+        // Render study plan view
+        function renderStudyPlan() {
+            // Show the today plan modal
+            document.getElementById('todayPlanModal').style.display = 'flex';
+            renderTodayPlan();
+        }
+
+        // Render today's study plan
+        function renderTodayPlan() {
+            const todayPlanList = document.getElementById('todayPlanList');
+            todayPlanList.innerHTML = '';
+            
+            if (appState.todayPlan.length === 0) {
+                todayPlanList.innerHTML = '<p class="text-center">Your study plan for today is empty.</p>';
+                return;
+            }
+            
+            appState.todayPlan.forEach((planItem, index) => {
+                const subtopic = appState.subtopics.find(st => st.id === planItem.subtopicId);
+                if (!subtopic) return;
+                
+                const material = appState.materials.find(m => m.id === subtopic.materialId);
+                const subject = appState.subjects.find(s => s.id === material.subjectId);
+                
+                const planItemEl = document.createElement('div');
+                planItemEl.className = 'today-plan-item';
+                planItemEl.innerHTML = `
+                    <div>
+                        <h4>${subtopic.title}</h4>
+                        <small>${subject.name} > ${material.name}</small>
+                        <div class="mt-1">
+                            <span class="status-badge status-${subtopic.status}">${subtopic.status.replace('_', ' ')}</span>
+                        </div>
+                    </div>
+                    <div>
+                        <button class="btn btn-sm ${subtopic.status === 'completed' ? 'btn-warning' : 'btn-success'}" 
+                                data-action="toggle-plan-status" data-index="${index}">
+                            ${subtopic.status === 'completed' ? 'Mark Incomplete' : 'Mark Complete'}
+                        </button>
+                        <button class="btn btn-sm btn-danger" data-action="remove-from-plan" data-index="${index}">
+                            Remove
+                        </button>
+                    </div>
+                `;
+                todayPlanList.appendChild(planItemEl);
+            });
+            
+            // Add event listeners
+            document.querySelectorAll('button[data-action="toggle-plan-status"]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const index = parseInt(btn.getAttribute('data-index'));
+                    togglePlanItemStatus(index);
+                });
+            });
+            
+            document.querySelectorAll('button[data-action="remove-from-plan"]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const index = parseInt(btn.getAttribute('data-index'));
+                    removeFromTodayPlan(index);
+                });
+            });
+        }
+
+        // Render review later view
+        function renderReviewLater() {
+            const flaggedSubtopics = appState.subtopics.filter(st => st.flagReview);
+            
+            // Create a temporary container for the review later view
+            const tempContainer = document.createElement('div');
+            tempContainer.className = 'view-content';
+            tempContainer.style.padding = '1rem';
+            tempContainer.innerHTML = `
+                <div class="card">
+                    <h3>Review Later</h3>
+                    <p>Subtopics flagged for review: ${flaggedSubtopics.length}</p>
+                    <div id="reviewLaterList"></div>
+                </div>
+            `;
+            
+            // Replace the main content with the review later view
+            const contentArea = document.querySelector('.content-area');
+            contentArea.innerHTML = '';
+            contentArea.appendChild(tempContainer);
+            
+            // Render the list of flagged subtopics
+            const reviewLaterList = document.getElementById('reviewLaterList');
+            
+            if (flaggedSubtopics.length === 0) {
+                reviewLaterList.innerHTML = '<p class="text-center">No subtopics flagged for review.</p>';
+                return;
+            }
+            
+            flaggedSubtopics.forEach(subtopic => {
+                const material = appState.materials.find(m => m.id === subtopic.materialId);
+                const subject = appState.subjects.find(s => s.id === material.subjectId);
+                
+                const subtopicItem = document.createElement('div');
+                subtopicItem.className = 'card';
+                subtopicItem.innerHTML = `
+                    <div class="d-flex justify-between align-center">
+                        <div>
+                            <h4>${subtopic.title}</h4>
+                            <small>${subject.name} > ${material.name}</small>
+                            <div class="mt-1">
+                                <span class="status-badge status-${subtopic.status}">${subtopic.status.replace('_', ' ')}</span>
+                            </div>
+                        </div>
+                        <div>
+                            <button class="btn btn-sm" data-action="unflag" data-id="${subtopic.id}">Unflag</button>
+                            <button class="btn btn-sm" data-action="add-to-plan" data-id="${subtopic.id}">Add to Plan</button>
+                        </div>
+                    </div>
+                `;
+                reviewLaterList.appendChild(subtopicItem);
+            });
+            
+            // Add event listeners
+            document.querySelectorAll('button[data-action="unflag"]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const subtopicId = btn.getAttribute('data-id');
+                    toggleFlagReview(subtopicId);
+                });
+            });
+            
+            document.querySelectorAll('button[data-action="add-to-plan"]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const subtopicId = btn.getAttribute('data-id');
+                    addToTodayPlan(subtopicId);
+                });
+            });
+        }
+
+        // Render reminders view
+        function renderReminders() {
+            // Create a temporary container for the reminders view
+            const tempContainer = document.createElement('div');
+            tempContainer.className = 'view-content';
+            tempContainer.style.padding = '1rem';
+            tempContainer.innerHTML = `
+                <div class="card">
+                    <div class="d-flex justify-between align-center mb-2">
+                        <h3>Reminders</h3>
+                        <button class="btn" id="addReminderBtn">Add Reminder</button>
+                    </div>
+                    <div id="remindersList"></div>
+                </div>
+            `;
+            
+            // Replace the main content with the reminders view
+            const contentArea = document.querySelector('.content-area');
+            contentArea.innerHTML = '';
+            contentArea.appendChild(tempContainer);
+            
+            // Render the list of reminders
+            const remindersList = document.getElementById('remindersList');
+            
+            if (appState.reminders.length === 0) {
+                remindersList.innerHTML = '<p class="text-center">No reminders set.</p>';
+            } else {
+                appState.reminders.forEach(reminder => {
+                    const reminderItem = document.createElement('div');
+                    reminderItem.className = 'card';
+                    reminderItem.innerHTML = `
+                        <div class="d-flex justify-between align-center">
+                            <div>
+                                <h4>${reminder.title}</h4>
+                                <p>${new Date(reminder.datetime).toLocaleString()}</p>
+                                <p>Repeat: ${reminder.repeat === 'none' ? 'No repeat' : reminder.repeat}</p>
+                            </div>
+                            <div>
+                                <button class="btn btn-sm btn-danger" data-action="delete-reminder" data-id="${reminder.id}">
+                                    Delete
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    remindersList.appendChild(reminderItem);
+                });
+                
+                // Add event listeners for delete buttons
+                document.querySelectorAll('button[data-action="delete-reminder"]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const reminderId = btn.getAttribute('data-id');
+                        deleteReminder(reminderId);
+                    });
+                });
+            }
+            
+            // Add event listener for add reminder button
+            document.getElementById('addReminderBtn').addEventListener('click', () => {
+                openReminderModal();
+            });
+        }
+
+        // Render analytics view
+        function renderAnalytics() {
+            // Calculate analytics
+            const totalSubtopics = appState.subtopics.length;
+            const completedSubtopics = appState.subtopics.filter(st => st.status === 'completed').length;
+            const inProgressSubtopics = appState.subtopics.filter(st => st.status === 'in_progress').length;
+            const notStartedSubtopics = appState.subtopics.filter(st => st.status === 'not_started').length;
+            const flaggedSubtopics = appState.subtopics.filter(st => st.flagReview).length;
+            
+            // Calculate completed today
+            const today = new Date().toDateString();
+            const completedToday = appState.subtopics.filter(st => 
+                st.status === 'completed' && new Date(st.updatedAt).toDateString() === today
+            ).length;
+            
+            // Create a temporary container for the analytics view
+            const tempContainer = document.createElement('div');
+            tempContainer.className = 'view-content';
+            tempContainer.style.padding = '1rem';
+            tempContainer.innerHTML = `
+                <div class="card">
+                    <h3>Study Analytics</h3>
+                    <div class="d-flex justify-between mt-2">
+                        <div class="card text-center" style="flex: 1; margin: 0 0.5rem;">
+                            <h4>${totalSubtopics}</h4>
+                            <p>Total Subtopics</p>
+                        </div>
+                        <div class="card text-center" style="flex: 1; margin: 0 0.5rem;">
+                            <h4>${completedSubtopics}</h4>
+                            <p>Completed</p>
+                        </div>
+                        <div class="card text-center" style="flex: 1; margin: 0 0.5rem;">
+                            <h4>${inProgressSubtopics}</h4>
+                            <p>In Progress</p>
+                        </div>
+                        <div class="card text-center" style="flex: 1; margin: 0 0.5rem;">
+                            <h4>${notStartedSubtopics}</h4>
+                            <p>Not Started</p>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-between mt-2">
+                        <div class="card text-center" style="flex: 1; margin: 0 0.5rem;">
+                            <h4>${flaggedSubtopics}</h4>
+                            <p>Flagged for Review</p>
+                        </div>
+                        <div class="card text-center" style="flex: 1; margin: 0 0.5rem;">
+                            <h4>${completedToday}</h4>
+                            <p>Completed Today</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card mt-2">
+                    <h3>Progress by Subject</h3>
+                    <div id="subjectProgress"></div>
+                </div>
+            `;
+            
+            // Replace the main content with the analytics view
+            const contentArea = document.querySelector('.content-area');
+            contentArea.innerHTML = '';
+            contentArea.appendChild(tempContainer);
+            
+            // Render subject progress
+            const subjectProgress = document.getElementById('subjectProgress');
+            
+            appState.subjects.forEach(subject => {
+                const subjectMaterials = appState.materials.filter(m => m.subjectId === subject.id);
+                let totalSubtopics = 0;
+                let completedSubtopics = 0;
+                
+                subjectMaterials.forEach(material => {
+                    const materialSubtopics = appState.subtopics.filter(st => st.materialId === material.id);
+                    totalSubtopics += materialSubtopics.length;
+                    completedSubtopics += materialSubtopics.filter(st => st.status === 'completed').length;
+                });
+                
+                const progressPercent = totalSubtopics > 0 ? (completedSubtopics / totalSubtopics) * 100 : 0;
+                
+                const progressItem = document.createElement('div');
+                progressItem.className = 'progress-container';
+                progressItem.innerHTML = `
+                    <div class="d-flex justify-between align-center">
+                        <span>${subject.name}</span>
+                        <span>${completedSubtopics}/${totalSubtopics} (${Math.round(progressPercent)}%)</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${progressPercent}%"></div>
+                    </div>
+                `;
+                subjectProgress.appendChild(progressItem);
+            });
+        }
+
+        // Render settings view
+        function renderSettings() {
+            // Create a temporary container for the settings view
+            const tempContainer = document.createElement('div');
+            tempContainer.className = 'view-content';
+            tempContainer.style.padding = '1rem';
+            tempContainer.innerHTML = `
+                <div class="card">
+                    <h3>Settings</h3>
+                    <div class="form-group">
+                        <label class="form-label">
+                            <input type="checkbox" id="enableNotifications" ${appState.settings.notificationsEnabled ? 'checked' : ''}>
+                            Enable Notifications
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <button class="btn btn-danger" id="clearDataBtn">Clear All Data</button>
+                    </div>
+                </div>
+            `;
+            
+            // Replace the main content with the settings view
+            const contentArea = document.querySelector('.content-area');
+            contentArea.innerHTML = '';
+            contentArea.appendChild(tempContainer);
+            
+            // Add event listeners
+            document.getElementById('enableNotifications').addEventListener('change', (e) => {
+                appState.settings.notificationsEnabled = e.target.checked;
+                saveData();
+                
+                if (e.target.checked && Notification.permission === 'default') {
+                    requestNotificationPermission();
+                }
+            });
+            
+            document.getElementById('clearDataBtn').addEventListener('click', () => {
+                if (confirm('Are you sure you want to clear all data? This action cannot be undone.')) {
+                    clearAllData();
+                }
+            });
+        }
+
+        // =============================================================================
+        // EVENT HANDLERS AND INTERACTIONS
+        // =============================================================================
+
+        // Set up event listeners
+        function setupEventListeners() {
+            // Navigation
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const view = link.getAttribute('data-view');
+                    switchView(view);
+                });
+            });
+            
+            // Sidebar toggle for mobile
+            document.getElementById('sidebarToggle').addEventListener('click', () => {
+                document.getElementById('sidebar').classList.toggle('expanded');
+            });
+            
+            // Export/Import buttons
+            document.getElementById('exportBtn').addEventListener('click', exportData);
+            document.getElementById('importBtn').addEventListener('click', () => {
+                document.getElementById('importFile').click();
+            });
+            
+            document.getElementById('importFile').addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    const merge = confirm('Do you want to merge with existing data? Click OK to merge, Cancel to replace.');
+                    importData(e.target.files[0], merge);
+                    e.target.value = ''; // Reset file input
+                }
+            });
+            
+            // Add buttons
+            document.getElementById('addMaterialBtn').addEventListener('click', openMaterialModal);
+            document.getElementById('addSubtopicBtn').addEventListener('click', openSubtopicModal);
+            document.getElementById('addToPlanBtn').addEventListener('click', () => {
+                document.getElementById('todayPlanModal').style.display = 'flex';
+            });
+            
+            // Modal close buttons
+            document.getElementById('closeSubjectModal').addEventListener('click', closeSubjectModal);
+            document.getElementById('closeMaterialModal').addEventListener('click', closeMaterialModal);
+            document.getElementById('closeSubtopicModal').addEventListener('click', closeSubtopicModal);
+            document.getElementById('closeReminderModal').addEventListener('click', closeReminderModal);
+            document.getElementById('closeConfirmationModal').addEventListener('click', closeConfirmationModal);
+            document.getElementById('closeTodayPlanModal').addEventListener('click', closeTodayPlanModal);
+            
+            // Modal cancel buttons
+            document.getElementById('cancelSubjectBtn').addEventListener('click', closeSubjectModal);
+            document.getElementById('cancelMaterialBtn').addEventListener('click', closeMaterialModal);
+            document.getElementById('cancelSubtopicBtn').addEventListener('click', closeSubtopicModal);
+            document.getElementById('cancelReminderBtn').addEventListener('click', closeReminderModal);
+            document.getElementById('cancelConfirmationBtn').addEventListener('click', closeConfirmationModal);
+            document.getElementById('closeTodayPlanBtn').addEventListener('click', closeTodayPlanModal);
+            
+            // Form submissions
+            document.getElementById('subjectForm').addEventListener('submit', handleSubjectSubmit);
+            document.getElementById('materialForm').addEventListener('submit', handleMaterialSubmit);
+            document.getElementById('subtopicForm').addEventListener('submit', handleSubtopicSubmit);
+            document.getElementById('reminderForm').addEventListener('submit', handleReminderSubmit);
+            
+            // Today plan actions
+            document.getElementById('autoPopulateIncompleteBtn').addEventListener('click', autoPopulateIncomplete);
+            document.getElementById('autoPopulateReviewBtn').addEventListener('click', autoPopulateReview);
+            
+            // Notification permission
+            document.getElementById('allowNotificationsBtn').addEventListener('click', allowNotifications);
+            document.getElementById('denyNotificationsBtn').addEventListener('click', denyNotifications);
+            
+            // Close modals when clicking outside
+            window.addEventListener('click', (e) => {
+                if (e.target.classList.contains('modal')) {
+                    e.target.style.display = 'none';
+                }
+            });
+        }
+
+        // Switch between views
+        function switchView(view) {
+            appState.currentView = view;
+            renderApp();
+        }
+
+        // Select a subject
+        function selectSubject(subjectId) {
+            appState.selectedSubject = subjectId;
+            appState.selectedMaterial = null;
+            renderApp();
+        }
+
+        // Select a material
+        function selectMaterial(materialId) {
+            appState.selectedMaterial = materialId;
+            renderApp();
+        }
+
+        // =============================================================================
+        // MODAL MANAGEMENT
+        // =============================================================================
+
+        // Subject modal
+        function openSubjectModal(subjectId = null) {
+            const modal = document.getElementById('subjectModal');
+            const title = document.getElementById('subjectModalTitle');
+            const form = document.getElementById('subjectForm');
+            
+            if (subjectId) {
+                // Edit mode
+                title.textContent = 'Edit Subject';
+                const subject = appState.subjects.find(s => s.id === subjectId);
+                document.getElementById('subjectName').value = subject.name;
+                appState.editingItem = subject;
+            } else {
+                // Add mode
+                title.textContent = 'Add Subject';
+                form.reset();
+                appState.editingItem = null;
+            }
+            
+            modal.style.display = 'flex';
+        }
+
+        function closeSubjectModal() {
+            document.getElementById('subjectModal').style.display = 'none';
+        }
+
+        function handleSubjectSubmit(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('subjectName').value.trim();
+            if (!name) return;
+            
+            if (appState.editingItem) {
+                // Update existing subject
+                appState.editingItem.name = name;
+                appState.editingItem.updatedAt = new Date().toISOString();
+            } else {
+                // Add new subject
+                const newSubject = {
+                    id: 's' + Date.now(),
+                    name,
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                };
+                appState.subjects.push(newSubject);
+            }
+            
+            saveData();
+            renderApp();
+            closeSubjectModal();
+        }
+
+        // Material modal
+        function openMaterialModal(materialId = null) {
+            const modal = document.getElementById('materialModal');
+            const title = document.getElementById('materialModalTitle');
+            const form = document.getElementById('materialForm');
+            const subjectSelect = document.getElementById('materialSubject');
+            
+            // Populate subject select
+            subjectSelect.innerHTML = '';
+            appState.subjects.forEach(subject => {
+                const option = document.createElement('option');
+                option.value = subject.id;
+                option.textContent = subject.name;
+                subjectSelect.appendChild(option);
+            });
+            
+            if (materialId) {
+                // Edit mode
+                title.textContent = 'Edit Material';
+                const material = appState.materials.find(m => m.id === materialId);
+                document.getElementById('materialName').value = material.name;
+                subjectSelect.value = material.subjectId;
+                appState.editingItem = material;
+            } else {
+                // Add mode
+                title.textContent = 'Add Material';
+                form.reset();
+                
+                // Pre-select the currently selected subject if any
+                if (appState.selectedSubject) {
+                    subjectSelect.value = appState.selectedSubject;
+                }
+                
+                appState.editingItem = null;
+            }
+            
+            modal.style.display = 'flex';
+        }
+
+        function closeMaterialModal() {
+            document.getElementById('materialModal').style.display = 'none';
+        }
+
+        function handleMaterialSubmit(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('materialName').value.trim();
+            const subjectId = document.getElementById('materialSubject').value;
+            
+            if (!name || !subjectId) return;
+            
+            if (appState.editingItem) {
+                // Update existing material
+                appState.editingItem.name = name;
+                appState.editingItem.subjectId = subjectId;
+                appState.editingItem.updatedAt = new Date().toISOString();
+            } else {
+                // Add new material
+                const newMaterial = {
+                    id: 'm' + Date.now(),
+                    subjectId,
+                    name,
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                };
+                appState.materials.push(newMaterial);
+            }
+            
+            saveData();
+            renderApp();
+            closeMaterialModal();
+        }
+
+        // Subtopic modal
+        function openSubtopicModal(subtopicId = null) {
+            const modal = document.getElementById('subtopicModal');
+            const title = document.getElementById('subtopicModalTitle');
+            const form = document.getElementById('subtopicForm');
+            const materialSelect = document.getElementById('subtopicMaterial');
+            
+            // Populate material select
+            materialSelect.innerHTML = '';
+            appState.materials.forEach(material => {
+                const subject = appState.subjects.find(s => s.id === material.subjectId);
+                const option = document.createElement('option');
+                option.value = material.id;
+                option.textContent = `${subject.name} - ${material.name}`;
+                materialSelect.appendChild(option);
+            });
+            
+            if (subtopicId) {
+                // Edit mode
+                title.textContent = 'Edit Subtopic';
+                const subtopic = appState.subtopics.find(st => st.id === subtopicId);
+                document.getElementById('subtopicTitle').value = subtopic.title;
+                document.getElementById('subtopicMaterial').value = subtopic.materialId;
+                document.getElementById('subtopicStatus').value = subtopic.status;
+                document.getElementById('subtopicNotes').value = subtopic.notes;
+                document.getElementById('subtopicFlagReview').checked = subtopic.flagReview;
+                appState.editingItem = subtopic;
+            } else {
+                // Add mode
+                title.textContent = 'Add Subtopic';
+                form.reset();
+                
+                // Pre-select the currently selected material if any
+                if (appState.selectedMaterial) {
+                    materialSelect.value = appState.selectedMaterial;
+                }
+                
+                appState.editingItem = null;
+            }
+            
+            modal.style.display = 'flex';
+        }
+
+        function closeSubtopicModal() {
+            document.getElementById('subtopicModal').style.display = 'none';
+        }
+
+        function handleSubtopicSubmit(e) {
+            e.preventDefault();
+            
+            const title = document.getElementById('subtopicTitle').value.trim();
+            const materialId = document.getElementById('subtopicMaterial').value;
+            const status = document.getElementById('subtopicStatus').value;
+            const notes = document.getElementById('subtopicNotes').value;
+            const flagReview = document.getElementById('subtopicFlagReview').checked;
+            
+            if (!title || !materialId) return;
+            
+            const now = new Date().toISOString();
+            
+            if (appState.editingItem) {
+                // Update existing subtopic
+                appState.editingItem.title = title;
+                appState.editingItem.materialId = materialId;
+                appState.editingItem.status = status;
+                appState.editingItem.notes = notes;
+                appState.editingItem.flagReview = flagReview;
+                appState.editingItem.updatedAt = now;
+            } else {
+                // Add new subtopic
+                const newSubtopic = {
+                    id: 'st' + Date.now(),
+                    materialId,
+                    title,
+                    status,
+                    notes,
+                    flagReview,
+                    createdAt: now,
+                    updatedAt: now
+                };
+                appState.subtopics.push(newSubtopic);
+            }
+            
+            saveData();
+            renderApp();
+            closeSubtopicModal();
+        }
+
+        // Reminder modal
+        function openReminderModal(reminderId = null) {
+            const modal = document.getElementById('reminderModal');
+            const title = document.getElementById('reminderModalTitle');
+            const form = document.getElementById('reminderForm');
+            
+            // Set minimum datetime to current time
+            const now = new Date();
+            const localDateTime = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+            document.getElementById('reminderDateTime').min = localDateTime;
+            
+            if (reminderId) {
+                // Edit mode (not implemented in this version)
+                title.textContent = 'Edit Reminder';
+                appState.editingItem = null;
+            } else {
+                // Add mode
+                title.textContent = 'Add Reminder';
+                form.reset();
+                document.getElementById('reminderDateTime').value = localDateTime;
+                appState.editingItem = null;
+            }
+            
+            modal.style.display = 'flex';
+        }
+
+        function closeReminderModal() {
+            document.getElementById('reminderModal').style.display = 'none';
+        }
+
+        function handleReminderSubmit(e) {
+            e.preventDefault();
+            
+            const title = document.getElementById('reminderTitle').value.trim();
+            const datetime = document.getElementById('reminderDateTime').value;
+            const repeat = document.getElementById('reminderRepeat').value;
+            
+            if (!title || !datetime) return;
+            
+            const newReminder = {
+                id: 'r' + Date.now(),
+                title,
+                datetime,
+                repeat
+            };
+            
+            appState.reminders.push(newReminder);
+            saveData();
+            renderApp();
+            closeReminderModal();
+            
+            // Schedule the reminder
+            scheduleReminder(newReminder);
+        }
+
+        // Confirmation modal
+        function confirmDelete(type, id) {
+            const modal = document.getElementById('confirmationModal');
+            const message = document.getElementById('confirmationMessage');
+            
+            let itemName = '';
+            if (type === 'subject') {
+                const subject = appState.subjects.find(s => s.id === id);
+                itemName = subject.name;
+            } else if (type === 'material') {
+                const material = appState.materials.find(m => m.id === id);
+                itemName = material.name;
+            } else if (type === 'subtopic') {
+                const subtopic = appState.subtopics.find(st => st.id === id);
+                itemName = subtopic.title;
+            }
+            
+            message.textContent = `Are you sure you want to delete "${itemName}"? This action cannot be undone.`;
+            
+            modal.style.display = 'flex';
+            
+            // Set up confirmation button
+            document.getElementById('confirmActionBtn').onclick = () => {
+                deleteItem(type, id);
+                closeConfirmationModal();
+            };
+        }
+
+        function closeConfirmationModal() {
+            document.getElementById('confirmationModal').style.display = 'none';
+        }
+
+        // Today plan modal
+        function closeTodayPlanModal() {
+            document.getElementById('todayPlanModal').style.display = 'none';
+        }
+
+        // =============================================================================
+        // DATA MANIPULATION
+        // =============================================================================
+
+        // Delete an item
+        function deleteItem(type, id) {
+            if (type === 'subject') {
+                // Also delete associated materials and subtopics
+                const materialIds = appState.materials
+                    .filter(m => m.subjectId === id)
+                    .map(m => m.id);
+                
+                appState.subtopics = appState.subtopics.filter(st => !materialIds.includes(st.materialId));
+                appState.materials = appState.materials.filter(m => m.subjectId !== id);
+                appState.subjects = appState.subjects.filter(s => s.id !== id);
+                
+                // Update selected subject if it was deleted
+                if (appState.selectedSubject === id) {
+                    appState.selectedSubject = null;
+                }
+            } else if (type === 'material') {
+                // Also delete associated subtopics
+                appState.subtopics = appState.subtopics.filter(st => st.materialId !== id);
+                appState.materials = appState.materials.filter(m => m.id !== id);
+                
+                // Update selected material if it was deleted
+                if (appState.selectedMaterial === id) {
+                    appState.selectedMaterial = null;
+                }
+            } else if (type === 'subtopic') {
+                appState.subtopics = appState.subtopics.filter(st => st.id !== id);
+                
+                // Remove from today's plan if it was there
+                appState.todayPlan = appState.todayPlan.filter(item => item.subtopicId !== id);
+            }
+            
+            saveData();
+            renderApp();
+        }
+
+        // Toggle subtopic status
+        function toggleSubtopicStatus(subtopicId) {
+            const subtopic = appState.subtopics.find(st => st.id === subtopicId);
+            if (!subtopic) return;
+            
+            if (subtopic.status === 'completed') {
+                subtopic.status = 'not_started';
+            } else {
+                subtopic.status = 'completed';
+            }
+            
+            subtopic.updatedAt = new Date().toISOString();
+            saveData();
+            renderApp();
+        }
+
+        // Toggle flag review
+        function toggleFlagReview(subtopicId) {
+            const subtopic = appState.subtopics.find(st => st.id === subtopicId);
+            if (!subtopic) return;
+            
+            subtopic.flagReview = !subtopic.flagReview;
+            subtopic.updatedAt = new Date().toISOString();
+            saveData();
+            renderApp();
+        }
+
+        // Add to today's plan
+        function addToTodayPlan(subtopicId) {
+            // Check if already in plan
+            if (appState.todayPlan.some(item => item.subtopicId === subtopicId)) {
+                alert('This subtopic is already in your today plan.');
+                return;
+            }
+            
+            appState.todayPlan.push({
+                subtopicId,
+                addedAt: new Date().toISOString()
+            });
+            
+            saveData();
+            
+            if (appState.currentView === 'study-plan') {
+                renderTodayPlan();
+            } else {
+                alert('Subtopic added to today plan.');
+            }
+        }
+
+        // Remove from today's plan
+        function removeFromTodayPlan(index) {
+            appState.todayPlan.splice(index, 1);
+            saveData();
+            renderTodayPlan();
+        }
+
+        // Toggle plan item status
+        function togglePlanItemStatus(index) {
+            const planItem = appState.todayPlan[index];
+            const subtopic = appState.subtopics.find(st => st.id === planItem.subtopicId);
+            
+            if (!subtopic) return;
+            
+            if (subtopic.status === 'completed') {
+                subtopic.status = 'not_started';
+            } else {
+                subtopic.status = 'completed';
+            }
+            
+            subtopic.updatedAt = new Date().toISOString();
+            saveData();
+            renderTodayPlan();
+        }
+
+        // Auto-populate today's plan with incomplete subtopics
+        function autoPopulateIncomplete() {
+            const count = parseInt(document.getElementById('autoPopulateCount').value) || 5;
+            const incompleteSubtopics = appState.subtopics
+                .filter(st => st.status !== 'completed')
+                .filter(st => !appState.todayPlan.some(item => item.subtopicId === st.id))
+                .slice(0, count);
+            
+            incompleteSubtopics.forEach(subtopic => {
+                appState.todayPlan.push({
+                    subtopicId: subtopic.id,
+                    addedAt: new Date().toISOString()
+                });
+            });
+            
+            saveData();
+            renderTodayPlan();
+            alert(`Added ${incompleteSubtopics.length} incomplete subtopics to your plan.`);
+        }
+
+        // Auto-populate today's plan with review items
+        function autoPopulateReview() {
+            const count = parseInt(document.getElementById('autoPopulateCount').value) || 5;
+            const reviewSubtopics = appState.subtopics
+                .filter(st => st.flagReview)
+                .filter(st => !appState.todayPlan.some(item => item.subtopicId === st.id))
+                .slice(0, count);
+            
+            reviewSubtopics.forEach(subtopic => {
+                appState.todayPlan.push({
+                    subtopicId: subtopic.id,
+                    addedAt: new Date().toISOString()
+                });
+            });
+            
+            saveData();
+            renderTodayPlan();
+            alert(`Added ${reviewSubtopics.length} review subtopics to your plan.`);
+        }
+
+        // Delete a reminder
+        function deleteReminder(reminderId) {
+            appState.reminders = appState.reminders.filter(r => r.id !== reminderId);
+            saveData();
+            renderApp();
+        }
+
+        // Clear all data
+        function clearAllData() {
+            if (confirm('This will delete ALL your data and cannot be undone. Are you sure?')) {
+                localStorage.removeItem('studyTrackerData');
+                initializeWithSeedData();
+                renderApp();
+                alert('All data has been cleared and reset to default.');
+            }
+        }
+
+        // =============================================================================
+        // NOTIFICATIONS AND REMINDERS
+        // =============================================================================
+
+        // Check notification permission
+        function checkNotificationPermission() {
+            if (Notification.permission === 'granted') {
+                appState.settings.notificationsEnabled = true;
+                saveData();
+            }
+        }
+
+        // Request notification permission
+        function requestNotificationPermission() {
+            Notification.requestPermission().then(permission => {
+                if (permission === 'granted') {
+                    appState.settings.notificationsEnabled = true;
+                    saveData();
+                    alert('Notifications enabled!');
+                } else {
+                    appState.settings.notificationsEnabled = false;
+                    saveData();
+                }
+            });
+        }
+
+        // Allow notifications
+        function allowNotifications() {
+            document.getElementById('notificationPermissionModal').style.display = 'none';
+            requestNotificationPermission();
+        }
+
+        // Deny notifications
+        function denyNotifications() {
+            document.getElementById('notificationPermissionModal').style.display = 'none';
+            appState.settings.notificationsEnabled = false;
+            saveData();
+        }
+
+        // Schedule a reminder
+        function scheduleReminder(reminder) {
+            if (!appState.settings.notificationsEnabled) return;
+            
+            const reminderTime = new Date(reminder.datetime).getTime();
+            const now = Date.now();
+            const delay = reminderTime - now;
+            
+            if (delay > 0) {
+                setTimeout(() => {
+                    showNotification(reminder.title);
+                    
+                    // Handle repeating reminders
+                    if (reminder.repeat !== 'none') {
+                        let nextTime = reminderTime;
+                        
+                        if (reminder.repeat === 'daily') {
+                            nextTime += 24 * 60 * 60 * 1000; // Add one day
+                        } else if (reminder.repeat === 'weekly') {
+                            nextTime += 7 * 24 * 60 * 60 * 1000; // Add one week
+                        }
+                        
+                        // Update the reminder with the next occurrence
+                        const updatedReminder = {
+                            ...reminder,
+                            datetime: new Date(nextTime).toISOString()
+                        };
+                        
+                        // Reschedule
+                        scheduleReminder(updatedReminder);
+                    }
+                }, delay);
+            }
+        }
+
+        // Show a notification
+        function showNotification(title) {
+            if (Notification.permission === 'granted') {
+                new Notification('Study Tracker Reminder', {
+                    body: title,
+                    icon: '/favicon.ico' // In a real app, you would provide an icon
+                });
+            } else {
+                // Fallback to in-app alert
+                alert(`Reminder: ${title}`);
+            }
+        }
+
+        // =============================================================================
+        // INITIALIZATION
+        // =============================================================================
+
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
